@@ -1,0 +1,160 @@
+/* =========================================================
+   RESPONSIVE & ACCESSIBILITY
+   Loaded last so these rules win over the ones in other files.
+   ========================================================= */
+
+/* ---------- medium screens (small laptops, tablets) ---------- */
+
+@media (max-width: 1180px) {
+  :root {
+    --chip-size: 52px;
+    --chip-gap: 9px;
+  }
+
+  #hud {
+    gap: 16px;
+  }
+
+  #hud h1 {
+    display: none;
+  }
+
+  .hud-stats {
+    gap: 16px;
+  }
+
+  #bottom-bar {
+    padding: 0 16px;
+  }
+
+  .bar-buttons {
+    gap: 10px;
+  }
+
+  .round-btn {
+    --size: 52px;
+  }
+
+  #clear-btn {
+    --size: 64px;
+  }
+
+  #spin-btn {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+/* ---------- small screens (phones) ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --hud-h: 104px;
+    --bar-h: 190px;
+    --chip-size: 40px;
+    --chip-gap: 4px;
+  }
+
+  #hud {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 8px 16px;
+  }
+
+  #message {
+    order: 3;
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  #bottom-bar {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 16px 10px;
+  }
+
+  #chip-rack .chip {
+    font-size: 12px;
+  }
+
+  #chip-rack .chip[data-size="small"] {
+    font-size: 9px;
+  }
+
+  .all-in-label {
+    font-size: 8px;
+  }
+
+  /* Squeeze the rack so the chips and the arrow fit a phone */
+  #chip-rack {
+    gap: 4px;
+  }
+
+  #chip-window {
+    width: calc(6 * var(--chip-size) + 5 * var(--chip-gap) + 12px);
+  }
+
+  .chip-page {
+    padding: 18px 6px 12px;
+  }
+
+  #chip-arrow {
+    width: 30px;
+    height: 30px;
+  }
+
+  #spin-btn {
+    width: 72px;
+    height: 72px;
+  }
+
+  .spin-label {
+    font-size: 10px;
+  }
+
+  .round-btn {
+    --size: 46px;
+  }
+
+  .round-btn-label {
+    display: none; /* icons only – there isn't room for the words */
+  }
+
+  #clear-btn {
+    --size: 54px;
+  }
+
+  /* Recent results: a row in the empty space above the chips, instead of
+     a column that would cover the left of the board */
+  #results-strip {
+    top: auto;
+    bottom: calc(var(--bar-h) + 8px);
+    left: 50%;
+    flex-direction: row;
+    max-width: calc(100vw - 32px);
+    max-height: none;
+    padding: 5px 12px 5px 10px;
+    transform: translateX(-50%);
+  }
+
+  #results-strip .pocket:nth-child(n + 9) {
+    display: none; /* 8 fit across a phone */
+  }
+
+  #results-strip .pocket:first-child {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- players who turned off animations in their OS ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #all-in-chip,
+  .spin-wheel,
+  #spin-btn.ready {
+    animation: none;
+  }
+}

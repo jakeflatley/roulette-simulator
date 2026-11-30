@@ -1,0 +1,110 @@
+/* =========================================================
+   LAYOUT / SIDE PANEL – current bets and round history
+   Opened by the "Bets & History" button in the top bar
+   ========================================================= */
+
+#side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(440px, 100vw);
+  padding: 20px;
+  overflow-y: auto;
+  border-left: 1px solid rgba(232, 194, 106, 0.35);
+  background: rgba(12, 9, 7, 0.97);
+  box-shadow: -20px 0 40px rgba(0, 0, 0, 0.6);
+  transform: translateX(100%); /* hidden off the right edge */
+  transition: transform 0.35s ease;
+}
+
+#side-panel.open {
+  transform: none;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#side-panel h2,
+#side-panel h3 {
+  font-family: "Cinzel", serif;
+  color: var(--gold);
+}
+
+#side-panel h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#side-panel h3 {
+  margin: 24px 0 8px;
+  font-size: 15px;
+}
+
+#panel-close-btn {
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* ---------- current bets ---------- */
+
+#bet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#bet-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+}
+
+#bet-list button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.panel-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- history table ---------- */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+#history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#history-table th,
+#history-table td {
+  padding: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+#history-table th {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

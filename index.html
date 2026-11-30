@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Security: only load scripts, styles and fonts from this project.
+       Nothing can be loaded from the internet or run from inline code. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:">
+  <title>Roulette Simulator</title>
+  <!-- STYLES
+       Order matters: base/ first (variables and defaults), then the page
+       layout, then individual components. responsive.css comes last so
+       its phone-size overrides win. -->
+
+  <!-- base: fonts, variables, defaults, shared button style -->
+  <link rel="stylesheet" href="css/base/fonts.css">
+  <link rel="stylesheet" href="css/base/variables.css">
+  <link rel="stylesheet" href="css/base/reset.css">
+  <link rel="stylesheet" href="css/base/buttons.css">
+
+  <!-- layout: the main areas of the screen -->
+  <link rel="stylesheet" href="css/layout/scene.css">
+  <link rel="stylesheet" href="css/layout/hud.css">
+  <link rel="stylesheet" href="css/layout/bottom-bar.css">
+  <link rel="stylesheet" href="css/layout/side-panel.css">
+
+  <!-- components: individual pieces -->
+  <link rel="stylesheet" href="css/components/icon-button.css">
+  <link rel="stylesheet" href="css/components/chip.css">
+  <link rel="stylesheet" href="css/components/chip-rack.css">
+  <link rel="stylesheet" href="css/components/dragging.css">
+  <link rel="stylesheet" href="css/components/spin-button.css">
+  <link rel="stylesheet" href="css/components/round-button.css">
+  <link rel="stylesheet" href="css/components/round-summary.css">
+  <link rel="stylesheet" href="css/components/bet-tooltip.css">
+  <link rel="stylesheet" href="css/components/settings-panel.css">
+  <link rel="stylesheet" href="css/components/help.css">
+  <link rel="stylesheet" href="css/components/popup.css">
+  <link rel="stylesheet" href="css/components/results-strip.css">
+  <link rel="stylesheet" href="css/components/stats.css">
+
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Top bar: balance, total bet, last result, messages -->
+  <header id="hud">
+    <h1>Roulette</h1>
+    <div class="hud-stats">
+      <div class="stat">
+        <span class="stat-label">Balance</span>
+        <span class="stat-value">$<span id="balance">0</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Total Bet</span>
+        <span class="stat-value">$<span id="total-bet">0</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Potential Win</span>
+        <span class="stat-value" id="potential-win">–</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Last Result</span>
+        <span class="stat-value" id="result">–</span>
+      </div>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="hud-buttons">
+      <!-- Mute toggle. aria-pressed="true" means muted (CSS swaps the icon). -->
+      <button type="button" id="sound-btn" class="icon-btn" aria-pressed="false" aria-label="Mute sound" title="Mute sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+          <path class="sound-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path class="sound-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <!-- Settings (sliders icon) -->
+      <button type="button" id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/>
+          <circle cx="15" cy="6" r="2"/>
+          <circle cx="9" cy="12" r="2"/>
+          <circle cx="17" cy="18" r="2"/>
+        </svg>
+      </button>
+      <!-- How to play -->
+      <button type="button" id="help-btn" class="icon-btn" aria-label="How to play" title="How to play">
+        <span class="icon-btn-text" aria-hidden="true">?</span>
+      </button>
+      <button type="button" id="panel-btn">Bets &amp; History</button>
+      <button type="button" id="reset-btn">Reset</button>
+    </div>
+  </header>
+
+  <!-- The 3D world: the table and the wheel, drawn by Three.js
+       (scene.js, table.js, wheel.js). The 3D camera glides between the
+       betting layout and the wheel. -->
+  <canvas id="scene" aria-label="Roulette table"></canvas>
+
+  <!-- Winnings or losses after a round -->
+  <p id="round-summary" aria-live="polite"></p>
+
+  <!-- The last few winning numbers, newest at the top (ui/results-strip.js) -->
+  <ol id="results-strip" aria-label="Recent results, newest first"></ol>
+
+  <!-- Hover info for a bet spot: name, odds, what it would win -->
+  <div id="bet-tooltip" role="tooltip">
+    <strong id="tooltip-name"></strong>
+    <span id="tooltip-odds"></span>
+    <span id="tooltip-detail"></span>
+  </div>
+
+  <!-- Bottom bar: chips on the left, Spin on the right -->
+  <footer id="bottom-bar">
+    <div id="chip-rack">
+      <!-- A window showing one "page" of chips. The arrow slides to the next page. -->
+      <div id="chip-window">
+        <!-- Chips are generated by render.js from CHIP_PAGES -->
+        <div id="chips"></div>
+      </div>
+      <button type="button" id="chip-arrow" aria-label="Show high-stakes chips" title="Show high-stakes chips">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bar-buttons">
+      <!-- Round chip-style buttons (css/components/round-button.css) -->
+      <button type="button" id="undo-btn" class="round-btn" aria-label="Undo last bet (Ctrl+Z)" title="Undo (Ctrl+Z)">
+        <svg class="round-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14 4 9l5-5"/>
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+        </svg>
+        <span class="round-btn-label">Undo</span>
+      </button>
+
+      <button type="button" id="rebet-btn" class="round-btn" aria-label="Rebet: place last round's bets again" title="Rebet last round's bets">
+        <svg class="round-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m17 2 4 4-4 4"/>
+          <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+          <path d="m7 22-4-4 4-4"/>
+          <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+        </svg>
+        <span class="round-btn-label">Rebet</span>
+      </button>
+
+      <button type="button" id="double-btn" class="round-btn" aria-label="Double all bets" title="Double all bets">
+        <span class="round-btn-text" aria-hidden="true">×2</span>
+        <span class="round-btn-label">Double</span>
+      </button>
+
+      <!-- Clear: a bigger gold chip with a "sweep back" arrow -->
+      <button type="button" id="clear-btn" class="round-btn" aria-label="Clear bets">
+        <svg class="round-btn-icon clear-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="round-btn-label">Clear</span>
+      </button>
+
+      <!-- Spin: a mini roulette wheel. The outer rotor spins fast on hover,
+           the inner wheel turns slowly all the time. -->
+      <button type="button" id="spin-btn" aria-label="Spin">
+        <span class="spin-rotor" aria-hidden="true">
+          <span class="spin-wheel"></span>
+        </span>
+        <span class="spin-label">Spin</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Winning-number pop-up -->
+  <div id="result-popup" aria-hidden="true">
+    <div class="popup-card">
+      <svg class="laurel" viewBox="-6 0 56 120" aria-hidden="true">
+        <path d="M38 116 Q8 90 10 50 Q12 22 30 4" fill="none" stroke="currentColor" stroke-width="3"/>
+        <ellipse cx="25" cy="108" rx="4" ry="10" transform="rotate(-60 25 108)"/>
+        <ellipse cx="13" cy="94" rx="4" ry="10" transform="rotate(-45 13 94)"/>
+        <ellipse cx="5" cy="78" rx="4" ry="10" transform="rotate(-25 5 78)"/>
+        <ellipse cx="3" cy="61" rx="4" ry="10" transform="rotate(-10 3 61)"/>
+        <ellipse cx="5" cy="44" rx="4" ry="10" transform="rotate(10 5 44)"/>
+        <ellipse cx="10" cy="28" rx="4" ry="10" transform="rotate(25 10 28)"/>
+        <ellipse cx="20" cy="14" rx="4" ry="10" transform="rotate(40 20 14)"/>
+        <ellipse cx="30" cy="96" rx="3.5" ry="9" transform="rotate(-20 30 96)"/>
+        <ellipse cx="22" cy="80" rx="3.5" ry="9" transform="rotate(-5 22 80)"/>
+        <ellipse cx="19" cy="63" rx="3.5" ry="9" transform="rotate(10 19 63)"/>
+        <ellipse cx="20" cy="46" rx="3.5" ry="9" transform="rotate(25 20 46)"/>
+        <ellipse cx="25" cy="30" rx="3.5" ry="9" transform="rotate(40 25 30)"/>
+      </svg>
+
+      <div class="popup-content">
+        <h2>Winner!</h2>
+        <div id="popup-number" class="popup-number">0</div>
+        <p id="popup-color" class="popup-color">GREEN</p>
+      </div>
+
+      <svg class="laurel laurel-right" viewBox="-6 0 56 120" aria-hidden="true">
+        <path d="M38 116 Q8 90 10 50 Q12 22 30 4" fill="none" stroke="currentColor" stroke-width="3"/>
+        <ellipse cx="25" cy="108" rx="4" ry="10" transform="rotate(-60 25 108)"/>
+        <ellipse cx="13" cy="94" rx="4" ry="10" transform="rotate(-45 13 94)"/>
+        <ellipse cx="5" cy="78" rx="4" ry="10" transform="rotate(-25 5 78)"/>
+        <ellipse cx="3" cy="61" rx="4" ry="10" transform="rotate(-10 3 61)"/>
+        <ellipse cx="5" cy="44" rx="4" ry="10" transform="rotate(10 5 44)"/>
+        <ellipse cx="10" cy="28" rx="4" ry="10" transform="rotate(25 10 28)"/>
+        <ellipse cx="20" cy="14" rx="4" ry="10" transform="rotate(40 20 14)"/>
+        <ellipse cx="30" cy="96" rx="3.5" ry="9" transform="rotate(-20 30 96)"/>
+        <ellipse cx="22" cy="80" rx="3.5" ry="9" transform="rotate(-5 22 80)"/>
+        <ellipse cx="19" cy="63" rx="3.5" ry="9" transform="rotate(10 19 63)"/>
+        <ellipse cx="20" cy="46" rx="3.5" ry="9" transform="rotate(25 20 46)"/>
+        <ellipse cx="25" cy="30" rx="3.5" ry="9" transform="rotate(40 25 30)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Slide-out panel: current bets and round history -->
+  <aside id="side-panel" aria-label="Bets and history">
+    <div class="panel-header">
+      <h2>Bets &amp; History</h2>
+      <button type="button" id="panel-close-btn" aria-label="Close panel">✕</button>
+    </div>
+
+    <section>
+      <h3>Current Bets</h3>
+      <ul id="bet-list"></ul>
+      <p class="panel-hint">Tip: right-click a bet on the board to remove it.</p>
+    </section>
+
+    <!-- Filled in by ui/stats-panel.js and ui/balance-chart.js -->
+    <section>
+      <h3>Statistics</h3>
+      <p class="panel-hint" id="stats-note"></p>
+      <div id="stats-body">
+        <dl id="stats-totals" class="stats-grid"></dl>
+
+        <h4>Balance</h4>
+        <svg id="balance-chart" viewBox="0 0 400 120" preserveAspectRatio="none" role="img"></svg>
+        <p class="chart-caption" id="balance-caption"></p>
+
+        <h4>Colors</h4>
+        <div id="color-bar" class="color-bar" aria-hidden="true"></div>
+        <p class="chart-caption" id="color-caption"></p>
+
+        <div class="hot-cold">
+          <div>
+            <h4>Hot</h4>
+            <ol id="hot-numbers" class="number-list"></ol>
+          </div>
+          <div>
+            <h4>Cold</h4>
+            <ol id="cold-numbers" class="number-list"></ol>
+          </div>
+        </div>
+        <p class="panel-hint">Every spin is independent: hot and cold numbers are just for fun and don't change the odds.</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>History</h3>
+      <div class="table-scroll">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Result</th>
+              <th>Bets</th>
+              <th>Wagered</th>
+              <th>Returned</th>
+              <th>Net</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Settings: drops down from the settings button in the top bar -->
+  <div id="settings-panel" role="dialog" aria-label="Settings">
+    <h2>Settings</h2>
+
+    <div class="setting">
+      <span class="setting-name" id="table-style-label">Table style</span>
+      <!-- One option per style in js/config/table-styles.js (built by js/ui/settings-panel.js) -->
+      <div id="table-style-options" class="style-options" role="radiogroup" aria-labelledby="table-style-label"></div>
+    </div>
+
+    <label class="setting">
+      <span class="setting-name">Effects volume</span>
+      <input type="range" id="effects-volume" min="0" max="100" step="1">
+    </label>
+
+    <label class="setting">
+      <span class="setting-name">Background volume</span>
+      <input type="range" id="ambience-volume" min="0" max="100" step="1">
+    </label>
+
+    <div class="setting">
+      <span class="setting-name" id="speed-label">Animation speed</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="speed-label">
+        <button type="button" role="radio" data-speed="slow">Slow</button>
+        <button type="button" role="radio" data-speed="normal">Normal</button>
+        <button type="button" role="radio" data-speed="fast">Fast</button>
+      </div>
+    </div>
+
+    <label class="setting setting-toggle">
+      <span>
+        <span class="setting-name">Table decorations</span>
+        <span class="setting-hint">Chip tray, spare chips and drinks on the table</span>
+      </span>
+      <input type="checkbox" id="decorations">
+    </label>
+
+    <label class="setting setting-toggle">
+      <span>
+        <span class="setting-name">Quick spin</span>
+        <span class="setting-hint">Stay on the table instead of flying to the wheel</span>
+      </span>
+      <input type="checkbox" id="quick-spin">
+    </label>
+  </div>
+
+  <!-- How to play: opens on the first visit and from the "?" button -->
+  <div id="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-card">
+      <header class="help-header">
+        <h2 id="help-title">How to Play</h2>
+        <button type="button" id="help-close-btn" aria-label="Close">✕</button>
+      </header>
+
+      <div class="help-body">
+        <section>
+          <h3>The goal</h3>
+          <p>
+            Bet on where the ball will land. This is an American wheel with 38 pockets:
+            <strong>0</strong>, <strong>00</strong> and <strong>1–36</strong>.
+            You start with <strong>$1,000</strong> in virtual chips – no real money.
+          </p>
+        </section>
+
+        <section>
+          <h3>Placing bets</h3>
+          <ul>
+            <li><strong>Pick a chip</strong> at the bottom. The arrow shows the high-stakes chips.</li>
+            <li><strong>Click a spot</strong> on the table, or <strong>drag</strong> the chip onto it. Click again to add more.</li>
+            <li><strong>Inside bets:</strong> click the <em>lines</em> between numbers for a split, a corner, a street or a six line.</li>
+            <li><strong>Hover</strong> over any spot to see what it pays.</li>
+            <li><strong>Right-click</strong> a bet to take it back.</li>
+            <li><strong>Undo</strong> takes back your last action, <strong>Rebet</strong> repeats last round's bets, <strong>Double</strong> doubles every bet, <strong>Clear</strong> removes them all.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>Spinning</h3>
+          <p>
+            Press <strong>Spin</strong>. When the ball lands, every winning spot glows gold
+            and your winnings are added to your balance automatically.
+          </p>
+        </section>
+
+        <section>
+          <h3>Bets and payouts</h3>
+          <div class="table-scroll">
+            <table id="help-bet-table">
+              <thead>
+                <tr><th>Bet</th><th>Where</th><th>Covers</th><th>Pays</th></tr>
+              </thead>
+              <!-- Filled in by js/ui/help.js from the real payout table -->
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="help-note">
+            A "35 to 1" win on $10 gives you $350 plus your $10 back.
+            Like a real casino, the house keeps an edge: about 5.3% on every bet
+            (7.9% on the top line), because 0 and 00 make every bet slightly worse than fair.
+          </p>
+        </section>
+
+        <section>
+          <h3>Keyboard shortcuts</h3>
+          <ul class="shortcuts">
+            <li><kbd>Space</kbd> Spin</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> Undo</li>
+            <li><kbd>?</kbd> This guide</li>
+            <li><kbd>Esc</kbd> Close panels</li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="help-footer">
+        <button type="button" id="help-done-btn">Let's play</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- SCRIPTS
+       All files share one global scope, so order matters: settings first,
+       then the code that uses them. Functions can call functions from
+       later files (they only run after everything has loaded), but values
+       created right away – like `state` – need their ingredients loaded
+       above them. main.js is last because it starts the game. -->
+
+  <!-- Three.js (r128): 3D graphics library used for the table and wheel.
+       A local copy, so the game works offline and as a desktop app. -->
+  <script src="js/vendor/three.min.js"></script>
+
+  <!-- config: settings and fixed values -->
+  <script src="js/config/game.js"></script>
+  <script src="js/config/timing.js"></script>
+  <script src="js/config/wheel-layout.js"></script>
+  <script src="js/config/colors.js"></script>
+  <script src="js/config/table-styles.js"></script>
+
+  <!-- core: rules, data and helpers (no page or 3D code) -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/chips.js"></script>
+  <script src="js/core/stats.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/settings.js"></script>
+
+  <!-- ui: the HTML parts of the page -->
+  <script src="js/ui/dom.js"></script>
+  <script src="js/ui/messages.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/popup.js"></script>
+  <script src="js/ui/controls.js"></script>
+  <script src="js/ui/chip-rack.js"></script>
+  <script src="js/ui/flying-chips.js"></script>
+  <script src="js/ui/side-panel.js"></script>
+  <script src="js/ui/results-strip.js"></script>
+  <script src="js/ui/stats-panel.js"></script>
+  <script src="js/ui/balance-chart.js"></script>
+  <script src="js/ui/bet-buttons.js"></script>
+  <script src="js/ui/bet-tooltip.js"></script>
+  <script src="js/ui/settings-panel.js"></script>
+  <script src="js/ui/help.js"></script>
+  <script src="js/ui/render.js"></script>
+
+  <!-- audio: every sound, generated with the Web Audio API -->
+  <script src="js/audio/audio-engine.js"></script>
+  <script src="js/audio/chip-sounds.js"></script>
+  <script src="js/audio/ui-sounds.js"></script>
+  <script src="js/audio/wheel-sounds.js"></script>
+  <script src="js/audio/ambience.js"></script>
+
+  <!-- scene: the shared 3D world and the building blocks for 3D models -->
+  <script src="js/scene/animation.js"></script>
+  <script src="js/scene/textures.js"></script>
+  <script src="js/scene/shapes.js"></script>
+  <script src="js/scene/materials.js"></script>
+  <script src="js/scene/scene.js"></script>
+  <script src="js/scene/environment.js"></script>
+  <script src="js/scene/lights.js"></script>
+  <script src="js/scene/camera.js"></script>
+
+  <!-- table: the 3D betting table -->
+  <script src="js/table/layout.js"></script>
+  <script src="js/table/felt-patterns.js"></script>
+  <script src="js/table/felt-text.js"></script>
+  <script src="js/table/felt-painting.js"></script>
+  <script src="js/table/table-model.js"></script>
+  <script src="js/table/highlights.js"></script>
+  <script src="js/table/chip-models.js"></script>
+  <script src="js/table/chip-stacks.js"></script>
+  <script src="js/table/picking.js"></script>
+
+  <!-- props: decoration on the table (chip tray, spare chips, drinks) -->
+  <script src="js/props/chip-props.js"></script>
+  <script src="js/props/win-marker.js"></script>
+  <script src="js/props/drinks.js"></script>
+  <script src="js/props/props.js"></script>
+
+  <!-- wheel: the 3D roulette wheel -->
+  <script src="js/wheel/wheel-model.js"></script>
+  <script src="js/wheel/wheel-animation.js"></script>
+
+  <!-- game: what happens when you play -->
+  <script src="js/game/betting.js"></script>
+  <script src="js/game/round.js"></script>
+
+  <!-- input: mouse, touch and keyboard -->
+  <script src="js/input/chip-drag.js"></script>
+  <script src="js/input/table-input.js"></script>
+  <script src="js/input/chip-rack-input.js"></script>
+  <script src="js/input/buttons.js"></script>
+  <script src="js/input/settings-input.js"></script>
+  <script src="js/input/keyboard.js"></script>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

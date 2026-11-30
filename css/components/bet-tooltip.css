@@ -1,0 +1,42 @@
+/* =========================================================
+   COMPONENTS / BET TOOLTIP – the card that follows the mouse over the
+   table (positioned by js/ui/bet-tooltip.js through `transform`)
+   ========================================================= */
+
+#bet-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid rgba(232, 194, 106, 0.6);
+  border-radius: 8px;
+  background: rgba(16, 11, 7, 0.94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none; /* never blocks clicks on the table */
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#bet-tooltip.show {
+  opacity: 1;
+}
+
+#tooltip-name {
+  font-family: "Cinzel", serif;
+  font-size: 14px;
+  color: var(--gold-bright);
+}
+
+#tooltip-odds {
+  color: var(--text);
+}
+
+#tooltip-detail {
+  color: var(--muted);
+}

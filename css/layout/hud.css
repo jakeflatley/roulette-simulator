@@ -1,0 +1,82 @@
+/* =========================================================
+   LAYOUT / TOP BAR – title, balance, total bet, last result, messages
+   ========================================================= */
+
+#hud {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: var(--hud-h);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.45));
+  border-bottom: 1px solid rgba(232, 194, 106, 0.25);
+}
+
+#hud h1 {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ---------- Balance / Total Bet / Last Result ---------- */
+
+.hud-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#potential-win[data-positive="true"] { color: var(--gold-bright); }
+
+#result[data-color="red"] { color: #ff5a5f; }
+#result[data-color="black"] { color: #ffffff; }
+#result[data-color="green"] { color: #3ddc84; }
+
+/* ---------- message line ---------- */
+
+#message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+#message[data-type="error"] { color: #ff7b72; }
+#message[data-type="win"] { color: var(--gold-bright); }
+#message[data-type="loss"] { color: #d6c7a8; }
+
+/* ---------- buttons on the right (styled in base/buttons.css) ---------- */
+
+.hud-buttons {
+  display: flex;
+  gap: 8px;
+}

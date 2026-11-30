@@ -1,0 +1,190 @@
+/* =========================================================
+   COMPONENTS / SETTINGS PANEL – drops down below the settings button
+   ========================================================= */
+
+#settings-panel {
+  position: fixed;
+  top: calc(var(--hud-h) + 8px);
+  right: 16px;
+  z-index: 35;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--hud-h) - 24px);
+  overflow-y: auto; /* scrolls on short screens */
+  padding: 16px 18px;
+  border: 1px solid rgba(232, 194, 106, 0.45);
+  border-radius: 12px;
+  background: rgba(14, 10, 7, 0.97);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+  /* Hidden until opened */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+#settings-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+#settings-panel h2 {
+  margin: 0 0 12px;
+  font-family: "Cinzel", serif;
+  font-size: 18px;
+  color: var(--gold);
+}
+
+/* ---------- one row per setting ---------- */
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.setting-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.setting-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Toggle row: text on the left, checkbox on the right */
+.setting-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+/* ---------- form controls in gold ---------- */
+
+#settings-panel input[type="range"],
+#settings-panel input[type="checkbox"] {
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+#settings-panel input[type="range"] {
+  width: 100%;
+}
+
+#settings-panel input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- table style picker ---------- */
+
+.style-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.style-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(232, 194, 106, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.style-option:hover {
+  background: rgba(232, 194, 106, 0.1);
+}
+
+.style-option.active {
+  border-color: var(--gold-bright);
+  background: rgba(232, 194, 106, 0.16);
+  box-shadow: 0 0 0 1px var(--gold-bright);
+}
+
+/* Little preview: the cloth color, framed in the line color, with three
+   dots in the style's red / black / zero colors */
+.style-swatch {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 54px;
+  height: 34px;
+  border: 2px solid var(--line);
+  border-radius: 5px;
+  background: var(--cloth);
+}
+
+.style-swatch span {
+  width: 11px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.style-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.style-text strong {
+  font-family: "Cinzel", serif;
+  font-size: 13px;
+  color: var(--gold-bright);
+}
+
+.style-text small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Slow / Normal / Fast – three joined buttons */
+.segmented {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid rgba(232, 194, 106, 0.45);
+  border-radius: 8px;
+}
+
+.segmented button {
+  flex: 1;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.segmented button + button {
+  border-left: 1px solid rgba(232, 194, 106, 0.3);
+}
+
+.segmented button:hover {
+  background: rgba(232, 194, 106, 0.12);
+}
+
+.segmented button.active {
+  background: rgba(232, 194, 106, 0.3);
+  color: var(--gold-bright);
+  font-weight: 700;
+}

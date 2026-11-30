@@ -1,0 +1,43 @@
+/* =========================================================
+   COMPONENTS / ICON BUTTONS – the small square buttons in the top bar
+   (mute, settings, how to play). Their outline comes from
+   base/buttons.css; this file sizes the icons.
+   ========================================================= */
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  padding: 6px 10px;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+}
+
+/* The "?" on the help button */
+.icon-btn-text {
+  font-family: "Cinzel", serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 20px;
+  color: var(--gold);
+}
+
+/* Settings button while its panel is open */
+.icon-btn[aria-expanded="true"] {
+  background: rgba(232, 194, 106, 0.22);
+}
+
+/* ---------- mute button: speaker with waves, or with an X when muted ---------- */
+
+#sound-btn .sound-off,
+#sound-btn[aria-pressed="true"] .sound-waves {
+  display: none;
+}
+
+#sound-btn[aria-pressed="true"] .sound-off {
+  display: inline;
+}

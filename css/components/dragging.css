@@ -1,0 +1,27 @@
+/* =========================================================
+   COMPONENTS / DRAGGING – the chip that follows the cursor while
+   dragging, and the chips that fly between the rack and the table
+   (see js/input/chip-drag.js and js/ui/flying-chips.js)
+   ========================================================= */
+
+/* The grabbing hand everywhere while a chip is being dragged */
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+}
+
+/* A floating chip. Its position and size are set by JavaScript through
+   `transform`, so it has no transition of its own. */
+.floating-chip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none; /* so we can see what's underneath it */
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+    0 4px 0 var(--side),
+    0 6px 0 var(--side-dark),
+    0 22px 28px rgba(0, 0, 0, 0.6); /* far shadow = lifted high off the table */
+  transition: none;
+}

@@ -1,0 +1,35 @@
+/* =========================================================
+   BASE / FONTS – the four fonts the game uses, saved in fonts/ so the
+   game (and the desktop app) works without an internet connection.
+   From Google Fonts (SIL Open Font License). Basic Latin characters only.
+   Cinzel, Inter and Roboto Slab are "variable" fonts: one file holds
+   every weight, so `font-weight` is a range.
+   ========================================================= */
+
+@font-face {
+  font-family: "Alfa Slab One";
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/alfa-slab-one.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Cinzel";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(../../fonts/cinzel.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../../fonts/inter.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto Slab";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../../fonts/roboto-slab.woff2) format("woff2");
+}

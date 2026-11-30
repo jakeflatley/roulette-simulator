@@ -1,0 +1,39 @@
+/* =========================================================
+   COMPONENTS / ROUND SUMMARY – "You won $900!" shown over the table
+   after a round
+   ========================================================= */
+
+#round-summary {
+  position: fixed;
+  top: calc(var(--hud-h) + 14px);
+  left: 50%;
+  z-index: 15;
+  margin: 0;
+  padding: 6px 22px;
+  border-radius: 999px;
+  background: rgba(10, 8, 6, 0.55);
+  font-family: "Cinzel", serif;
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+#round-summary.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#round-summary[data-type="win"] {
+  color: var(--gold-bright);
+  text-shadow: 0 0 18px rgba(255, 200, 70, 0.6);
+}
+
+#round-summary[data-type="loss"],
+#round-summary[data-type="info"] {
+  color: #e9dcc0;
+}

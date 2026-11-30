@@ -1,0 +1,43 @@
+{
+  "name": "roulette-simulator",
+  "productName": "Roulette Simulator",
+  "version": "1.0.0",
+  "description": "A 3D American roulette game",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "postdist": "node -e \"const fs = require('fs'); fs.renameSync('dist/Roulette Simulator Setup.exe', 'Roulette Simulator Setup.exe'); fs.rmSync('dist', { recursive: true, force: true })\""
+  },
+  "build": {
+    "appId": "com.roulettesimulator.app",
+    "productName": "Roulette Simulator",
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "fonts/**/*",
+      "electron/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "electronLanguages": ["en-US"],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Roulette Simulator Setup.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

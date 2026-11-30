@@ -1,0 +1,27 @@
+/* =========================================================
+   BASE / VARIABLES – the colors and sizes every other CSS file uses.
+   Loaded first.
+   ========================================================= */
+
+:root {
+  /* Colors */
+  --gold: #e8c26a;
+  --gold-bright: #ffd970;
+  --gold-dark: #8a6420;
+  --text: #f4ecd8;
+  --muted: #b9ad94;
+
+  /* Wheel pocket colors (the same as WHEEL_COLORS in js/config/colors.js) */
+  --pocket-red: #b0121b;
+  --pocket-black: #151515;
+  --pocket-green: #0e7a3a;
+
+  /* Sizes */
+  --hud-h: 64px;     /* top bar height */
+  --bar-h: 124px;    /* bottom bar height */
+  --chip-size: 64px; /* chips in the rack */
+  --chip-gap: 14px;
+
+  /* Overwritten by main.js from js/config/timing.js */
+  --popup-fade: 500ms;
+}

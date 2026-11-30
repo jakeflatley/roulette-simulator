@@ -1,0 +1,7 @@
+﻿# Installed by npm (recreate with `npm install`)
+node_modules/
+
+# Built apps (recreate with `npm run dist`)
+dist/
+
+Roulette Simulator Setup.exe

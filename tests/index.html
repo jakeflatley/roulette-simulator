@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roulette Tests</title>
+  <link rel="stylesheet" href="tests.css">
+</head>
+<body>
+  <h1>Roulette Simulator – Tests</h1>
+  <p>
+    Checks the game's rules, payouts, table layout and statistics. Open this page in a
+    browser; every test runs automatically.
+  </p>
+  <p id="summary">Running…</p>
+  <ol id="results"></ol>
+
+  <!-- The game code being tested (no 3D or page code needed) -->
+  <script src="../js/config/game.js"></script>
+  <script src="../js/config/wheel-layout.js"></script>
+  <script src="../js/core/rules.js"></script>
+  <script src="../js/core/chips.js"></script>
+  <script src="../js/core/stats.js"></script>
+  <script src="../js/table/layout.js"></script>
+  <script src="../js/table/chip-models.js"></script>
+
+  <!-- The tests -->
+  <script src="test-runner.js"></script>
+  <script src="rules.test.js"></script>
+  <script src="payouts.test.js"></script>
+  <script src="layout.test.js"></script>
+  <script src="stats.test.js"></script>
+  <script>runTests();</script>
+</body>
+</html>

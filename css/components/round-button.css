@@ -1,0 +1,82 @@
+/* =========================================================
+   COMPONENTS / ROUND BUTTONS – Undo, Rebet, Double and Clear.
+   Each looks like a dark chip with a gold striped edge.
+   ========================================================= */
+
+.round-btn {
+  --size: 60px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #3a2414 0 56%, transparent 57%),
+    repeating-conic-gradient(#3a2414 0deg 20deg, #c9a24a 20deg 30deg);
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.6),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+  color: var(--gold);
+  font-family: "Cinzel", serif;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.round-btn-icon {
+  width: 38%;
+  height: 38%;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+/* "×2" on the Double button */
+.round-btn-text {
+  font-size: calc(var(--size) * 0.3);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.round-btn-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.round-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.6),
+    0 8px 18px rgba(0, 0, 0, 0.6),
+    0 0 22px 4px rgba(255, 200, 80, 0.45);
+}
+
+/* ---------- Clear: bigger, and its arrow sweeps backwards on hover ---------- */
+
+#clear-btn {
+  --size: 78px;
+  border-width: 3px;
+}
+
+#clear-btn .round-btn-label {
+  font-size: 10px;
+}
+
+#clear-btn:hover:not(:disabled) .clear-icon {
+  transform: rotate(-360deg);
+}
+
+/* ---------- Undo / Rebet: their arrows nudge on hover ---------- */
+
+#undo-btn:hover:not(:disabled) .round-btn-icon {
+  transform: translateX(-3px) rotate(-12deg);
+}
+
+#rebet-btn:hover:not(:disabled) .round-btn-icon {
+  transform: rotate(180deg);
+}

@@ -1,0 +1,35 @@
+/* =========================================================
+   BASE / RESET – page-wide defaults and the casino background
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--text);
+  /* Dark casino room with warm lights in the background */
+  background:
+    radial-gradient(ellipse 50% 35% at 12% 0%, rgba(255, 170, 80, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 50% 0%, rgba(255, 170, 80, 0.1), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 88% 0%, rgba(255, 170, 80, 0.16), transparent 70%),
+    radial-gradient(ellipse at 50% 110%, #1b2a20, transparent 60%),
+    #0a0806;
+}
+
+button {
+  font: inherit;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

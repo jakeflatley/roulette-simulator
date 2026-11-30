@@ -1,0 +1,35 @@
+/* =========================================================
+   LAYOUT / BOTTOM BAR – chip rack on the left, Clear and Spin on the right
+   (the rack and the buttons themselves are in components/)
+   ========================================================= */
+
+#bottom-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+/* Slide the bar away while the camera is on the wheel */
+body[data-view="wheel"] #bottom-bar {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.bar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Pressed in. ".bar-buttons" makes this beat the buttons' :hover rules. */
+.bar-buttons #spin-btn:active:not(:disabled),
+.bar-buttons .round-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
